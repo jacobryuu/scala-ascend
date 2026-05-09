@@ -237,3 +237,8 @@ curl -s -X PATCH localhost:8080/api/v1/users/me/plan \
 - **プラン別の追加属性**: 将来 `plan_features(plan_code, feature_key, value)` テーブルを
   足せば、`max_friends` 以外の上限/フラグも DB 駆動で増やせる。
 - **リフレッシュトークン / レート制限 / ブロック機能** などは現バージョンでは未実装。
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
