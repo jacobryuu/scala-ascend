@@ -1,0 +1,28 @@
+# TLS termination + host routing. Update host + ingressClassName for your cluster.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: scala-ascend
+  namespace: scala-ascend
+  labels:
+    app.kubernetes.io/name: scala-ascend
+  annotations:
+    # Cap request body size at the edge as well (the app enforces 64KiB internally).
+    nginx.ingress.kubernetes.io/proxy-body-size: "256k"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.example.com
+      secretName: scala-ascend-tls
+  rules:
+    - host: api.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: scala-ascend
+                port:
+                  number: 80

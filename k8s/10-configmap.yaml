@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: scala-ascend-config
+  namespace: scala-ascend
+  labels:
+    app.kubernetes.io/name: scala-ascend
+    app.kubernetes.io/component: api
+data:
+  APP_HTTP_HOST: "0.0.0.0"
+  APP_HTTP_PORT: "8080"
+  APP_HTTP_MAX_REQUEST_BYTES: "65536"
+  APP_JWT_TTL_SECONDS: "86400"
+  APP_DB_URL: "jdbc:postgresql://postgres.scala-ascend.svc.cluster.local:5432/scala_ascend"
+  APP_DB_USER: "scala_ascend"
+  APP_DB_STATEMENT_TIMEOUT_SECONDS: "30"
+  APP_PASSWORD_BCRYPT_COST: "12"
+  APP_PASSWORD_MIN_CODE_POINTS: "8"

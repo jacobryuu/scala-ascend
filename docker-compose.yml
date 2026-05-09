@@ -1,0 +1,64 @@
+# Local development stack for scala-ascend.
+#
+# Usage:
+#   docker compose up --build   # start postgres + app on http://localhost:8080
+#   docker compose logs -f app  # tail app logs
+#   docker compose down -v      # tear down + delete the postgres volume
+#
+# Notes:
+# - Flyway migrations run automatically at app start-up.
+# - The default JWT secret here is for LOCAL DEV ONLY. Production must override
+#   APP_JWT_SECRET (>= 32 random chars) and APP_DB_PASSWORD.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: scala-ascend-postgres
+    environment:
+      POSTGRES_DB: scala_ascend
+      POSTGRES_USER: scala_ascend
+      POSTGRES_PASSWORD: dev-password-change-me
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # The CITEXT extension is created by V2 Flyway migration at app start;
+      # postgres only needs to be ready to accept connections here.
+      test: ["CMD-SHELL", "pg_isready -U scala_ascend -d scala_ascend"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: scala-ascend:local
+    container_name: scala-ascend-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      APP_HTTP_HOST: 0.0.0.0
+      APP_HTTP_PORT: "8080"
+      APP_DB_URL: jdbc:postgresql://postgres:5432/scala_ascend
+      APP_DB_USER: scala_ascend
+      APP_DB_PASSWORD: dev-password-change-me
+      # 64 chars hex; LOCAL DEV ONLY — never reuse in production.
+      APP_JWT_SECRET: dev-secret-dev-secret-dev-secret-dev-secret-dev-secret-dev-secret
+      APP_JWT_TTL_SECONDS: "86400"
+      APP_PASSWORD_BCRYPT_COST: "10"   # lower for faster local iteration
+      APP_HTTP_MAX_REQUEST_BYTES: "65536"
+      APP_DB_STATEMENT_TIMEOUT_SECONDS: "30"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/ready >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  pgdata:

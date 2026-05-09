@@ -1,0 +1,16 @@
+target/
+project/target/
+project/project/
+.bsp/
+.idea/
+.metals/
+.bloop/
+.vscode/
+*.log
+.DS_Store
+.git/
+.github/
+k8s/
+docker-compose*.yml
+Dockerfile
+README.md
